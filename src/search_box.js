@@ -1,6 +1,6 @@
 const r = require("raylib");
 
-const initSearchBox = ({ width, height }) => {
+const initSearchBox = ({ width, height }, font) => {
   const inputArea = {
     size: {
       x: width * 0.05,
@@ -29,12 +29,13 @@ const initSearchBox = ({ width, height }) => {
         message: "Enter the path....",
         color: { r: 109, g: 111, b: 113, a: 255 },
       },
+      font,
     },
   };
 };
 
-const drawInput = (input, position, size) => {
-  r.DrawText(input.message, position.x, position.y, size, input.color);
+const drawInput = (input, position, size, font) => {
+  r.DrawTextEx(font, input.message, position, size, 1, input.color);
 };
 
 const drawInputArea = ({ size, color }) => {
@@ -46,7 +47,7 @@ const drawSearchBox = (searchBox) => {
   const messageToDisplay = text.isInputEmpty ? text.placeHolder : text.input;
 
   drawInputArea(inputArea);
-  drawInput(messageToDisplay, text.position, text.size);
+  drawInput(messageToDisplay, text.position, text.size, text.font);
 };
 
 const addText = (text) => {

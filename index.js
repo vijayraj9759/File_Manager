@@ -5,29 +5,34 @@ const {
   updateSearchBox,
 } = require("./src/search_box");
 const { initblinkier, updateBlinker, drawBlinker } = require("./src/blinker");
+const { drawData, updateDataToShow, initData } = require("./src/dataToShow");
 
 const setup = () => {
-  const WIDTH = 800;
-  const HEIGHT = 800;
+  const WIDTH = 1500;
+  const HEIGHT = 1000;
   const FPS = 50;
 
+  r.SetTraceLogLevel(r.LOG_NONE);
   r.InitWindow(WIDTH, HEIGHT, "File Manager");
   r.SetTargetFPS(FPS);
+  const font = r.LoadFont("./assests/fonts/Roboto-Bold.ttf");
 
   const screen = {
     width: WIDTH,
     height: HEIGHT,
   };
 
-  const searchBox = initSearchBox(screen);
+  const searchBox = initSearchBox(screen, font);
   const blinker = initblinkier(searchBox);
+  const dataToShow = initData(screen, font);
 
-  return { screen, searchBox, blinker };
+  return { screen, searchBox, blinker, dataToShow, font };
 };
 
-const update = ({ searchBox, blinker }) => {
+const update = ({ searchBox, blinker, dataToShow, font }) => {
   updateSearchBox(searchBox);
   updateBlinker(blinker, searchBox);
+  updateDataToShow(dataToShow, searchBox, font);
 };
 
 const draw = (world) => {
@@ -36,6 +41,7 @@ const draw = (world) => {
 
   drawSearchBox(world.searchBox);
   drawBlinker(world.blinker);
+  drawData(world.dataToShow);
 
   r.EndDrawing();
 };

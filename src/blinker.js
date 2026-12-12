@@ -21,9 +21,14 @@ const updateBlinker = (blinker, searchBox) => {
 
   if (searchBox.isInputAreaActive) blinker.visibility = true;
 
-  const widthOfText = r.MeasureText(text.input.message, text.size);
+  const widthOfText = r.MeasureTextEx(
+    text.font,
+    text.input.message,
+    text.size,
+    1,
+  );
 
-  blinker.size.x = text.position.x + widthOfText;
+  blinker.size.x = text.position.x + widthOfText.x;
 };
 
 const drawBlinker = (blinker) => {

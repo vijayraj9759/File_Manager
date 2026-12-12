@@ -1,6 +1,7 @@
 const fs = require("fs");
+const pt = require("path");
 
-const DEBUG = false;
+const DEBUG = true;
 const prevLog = console.log;
 
 const newLog = (...x) => {
@@ -13,11 +14,15 @@ const extractFiles = (path) => {
   if (!fs.existsSync(path)) return { data: null, valid: false };
 
   const files = fs.readdirSync(path, { withFileTypes: true });
-  const data = { files: [], directories: [] };
+  const data = [];
 
   files.forEach((file) => {
-    if (file.isDirectory()) data.directories.push(file.name);
-    if (file.isFile()) data.files.push(file.name);
+    const entry = {
+      name: file.name,
+      path: pt.join(file.parentPath, file.name),
+      type: file.isDirectory() ? "directory" : "file",
+    };
+    data.push(entry);
   });
 
   return { data, valid: true };
