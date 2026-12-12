@@ -6,7 +6,7 @@ const initSearchBox = ({ width, height }) => {
       x: width * 0.05,
       y: height * 0.05,
       width: width * 0.9,
-      height: height * 0.1,
+      height: height * 0.08,
     },
     color: { r: 51, g: 59, b: 72, a: 255 },
   };
@@ -49,14 +49,28 @@ const drawSearchBox = (searchBox) => {
   drawInput(messageToDisplay, text.position, text.size);
 };
 
-const updateSearchBox = (searchBox) => {
+const addText = (text) => {
   let character = r.GetCharPressed();
 
   while (character > 0) {
-    if (searchBox.text.isInputEmpty) searchBox.text.isInputEmpty = false;
-    searchBox.text.input.message += String.fromCodePoint(character);
+    if (text.isInputEmpty) text.isInputEmpty = false;
+    text.input.message += String.fromCodePoint(character);
 
     character = r.GetCharPressed();
+  }
+};
+
+const deleteText = (text) => {
+  text.input.message = [...text.input.message].slice(0, -1).join("");
+  if (text.input.message.length === 0) text.isInputEmpty = true;
+};
+
+const updateSearchBox = (searchBox) => {
+  const { text } = searchBox;
+  addText(text);
+
+  if (r.IsKeyPressed(r.KEY_BACKSPACE)) {
+    deleteText(text);
   }
 };
 
