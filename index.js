@@ -1,7 +1,7 @@
 const r = require("raylib");
 
 const initSearchBox = ({ width, height }) => {
-  return {
+  const inputArea = {
     size: {
       x: width * 0.05,
       y: height * 0.05,
@@ -10,18 +10,23 @@ const initSearchBox = ({ width, height }) => {
     },
     color: { r: 51, g: 59, b: 72, a: 255 },
   };
-};
 
-const initPath = (searchBox) => {
-  const { size: searchBoxPosition } = searchBox;
   return {
-    position: {
-      x: searchBoxPosition.x + searchBoxPosition.width * 0.04,
-      y: searchBoxPosition.y + searchBoxPosition.height * 0.3,
+    inputArea,
+    text: {
+      position: {
+        x: inputArea.size.x + inputArea.size.width * 0.04,
+        y: inputArea.size.y + inputArea.size.height * 0.3,
+      },
+      color: r.WHITE,
+      size: 30,
+      message: "helelo",
+      placeHolder: {
+        shouldShow: true,
+        message: "Enter the path....",
+        color: { r: 109, g: 111, b: 113, a: 255 },
+      },
     },
-    color: r.WHITE,
-    size: 30,
-    input: "Hello",
   };
 };
 
@@ -39,21 +44,36 @@ const setup = () => {
   };
 
   const searchBox = initSearchBox(screen);
-  const path = initPath(searchBox);
 
-  return { screen, searchBox, path };
+  return { screen, searchBox };
 };
 
 const update = () => {};
 
-const drawSearchBox = ({ size, color }) => {
-  r.DrawRectangleRec(size, color);
+const drawInput = (input, position, size) => {
+  r.DrawText(input.message, position.x, position.y, size, input.color);
 };
 
-const drawPath = (path) => {
-  const { position, size, color } = path;
+const drawSearchBox = (searchBox) => {
+  const { size, color } = searchBox.inputArea;
+  const {
+    placeHolder,
+    position: textPosition,
+    size: textSize,
+  } = searchBox.text;
 
-  r.DrawText(path.input, position.x, position.y, size, color);
+  const messageToDisplay = {
+    message: searchBox.text.message,
+    color: searchBox.text.color,
+  };
+
+  if (searchBox.text.placeHolder.shouldShow) {
+    messageToDisplay.message = placeHolder.message;
+    messageToDisplay.color = placeHolder.color;
+  }
+
+  r.DrawRectangleRec(size, color);
+  drawInput(messageToDisplay, textPosition, textSize);
 };
 
 const draw = (world) => {
@@ -61,7 +81,6 @@ const draw = (world) => {
   r.ClearBackground({ r: 33, g: 38, b: 48, a: 255 });
 
   drawSearchBox(world.searchBox);
-  drawPath(world.path);
 
   r.EndDrawing();
 };
