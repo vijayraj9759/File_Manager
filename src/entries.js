@@ -52,7 +52,7 @@ const drawText = (entry, textConfig) => {
 
 const createEntries = ({ width, height }, font) => {
   const region = {
-    position: { x: width * 0.05, y: height * 0.2 },
+    position: { x: width * 0.05, y: height * 0.18 },
     size: { width: width * 0.8, height: height * 0.7 },
   };
 
@@ -76,6 +76,7 @@ const createEntries = ({ width, height }, font) => {
   };
 
   return {
+    getRegionSize: () => ({ ...region.position, ...region.size }),
     update: (searchBox) => {
       const path = searchBox.getPath();
       extractedFiles = extractFiles(path);
