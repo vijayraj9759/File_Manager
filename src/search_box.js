@@ -106,6 +106,7 @@ const createSearchBox = ({ width, height }, font) => {
       textField.draw();
       blinker.draw();
     },
+    getPath: () => textField.getMessage(),
   };
 };
 

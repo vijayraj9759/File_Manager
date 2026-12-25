@@ -28,6 +28,8 @@ const extractFiles = (path) => {
   return { data, valid: true };
 };
 
+// console.log(extractFiles("/users/vijayyadav"));
+
 module.exports = {
   extractFiles,
 };

@@ -1,7 +1,6 @@
 const r = require("raylib");
 const { createSearchBox } = require("./src/search_box");
-const { drawData, updateDataToShow, initData } = require("./src/dataToShow");
-const { initblinkier, updateBlinker, drawBlinker } = require("./src/blinker");
+const { createEntries } = require("./src/entries");
 
 const setup = () => {
   const WIDTH = 1500;
@@ -12,31 +11,28 @@ const setup = () => {
   r.InitWindow(WIDTH, HEIGHT, "File Manager");
   r.SetTargetFPS(FPS);
 
-  const font = r.LoadFont("./assests/fonts/Roboto-Bold.ttf");
+  const font = r.LoadFont("./assets/fonts/Roboto-Bold.ttf");
 
   const screen = { width: WIDTH, height: HEIGHT };
 
   const searchBox = createSearchBox(screen, font);
-  // const blinker = initblinkier(searchBox);
-  // const dataToShow = initData(screen, font);
+  const entries = createEntries(screen, font);
 
-  return { searchBox };
+  return { searchBox, entries };
 };
 
-const update = ({ searchBox }) => {
+const update = ({ searchBox, entries }) => {
   searchBox.update();
-  // updateSearchBox(searchBox);
-  // updateDataToShow(dataToShow, searchBox, font);
+
+  if (r.IsKeyPressed(r.KEY_ENTER)) entries.update(searchBox);
 };
 
-const draw = ({ searchBox }) => {
+const draw = ({ searchBox, entries }) => {
   r.BeginDrawing();
   r.ClearBackground({ r: 33, g: 38, b: 48, a: 255 });
 
   searchBox.draw();
-  // drawSearchBox(world.searchBox);
-  // drawBlinker(world.blinker);
-  // drawData(world.dataToShow);
+  entries.draw();
 
   r.EndDrawing();
 };
