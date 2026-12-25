@@ -1,4 +1,5 @@
 const r = require("raylib");
+const { calculateShape } = require("../geometry");
 
 const createBlinker = (textField) => {
   const position = textField.getPos();
@@ -72,10 +73,14 @@ const createTextField = (inputFieldPos, padding, font) => {
   };
 };
 
-const createSearchBox = ({ width, height }, font) => {
+const createSearchBox = (region, font) => {
+  const margin = {
+    leftRight: region.size.width * 0.04,
+    topDown: region.size.height * 0.18,
+  };
+
+  const { position, size } = calculateShape(region, margin);
   const color = { r: 51, g: 59, b: 72, a: 255 };
-  const position = { x: width * 0.04, y: height * 0.035 };
-  const size = { width: width * 0.92, height: height * 0.08 };
   const roundness = 10;
   const segments = 10;
 

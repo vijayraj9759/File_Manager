@@ -1,5 +1,6 @@
 const r = require("raylib");
 const { extractFiles } = require("./extract_files");
+const { calculateShape } = require("../geometry");
 
 const calculateTextPosition = (entry, text) => {
   const widthOfText = r.MeasureText(entry.name, text.size);
@@ -50,14 +51,18 @@ const drawText = (entry, textConfig) => {
   r.DrawTextEx(style, text, textPosition, size, 1, color);
 };
 
-const createEntries = ({ width, height }, font) => {
-  const region = {
-    position: { x: width * 0.05, y: height * 0.18 },
-    size: { width: width * 0.8, height: height * 0.7 },
+const createEntries = (region, font) => {
+  const margin = {
+    leftRight: region.size.width * 0.05,
+    topDown: region.size.height * 0.02,
   };
 
-  const entrySize = { width: width * 0.2, height: height * 0.1 };
-  const entriesInRow = Math.floor(region.size.width / entrySize.width);
+  const entriesBounds = calculateShape(region, margin);
+  const entrySize = {
+    width: entriesBounds.size.width * 0.1,
+    height: entriesBounds.size.height * 0.2,
+  };
+  const entriesInRow = Math.floor(entriesBounds.size.width / entrySize.width);
   const gap = 10;
 
   const textConfig = { size: 15, color: r.WHITE, style: font };
@@ -67,7 +72,7 @@ const createEntries = ({ width, height }, font) => {
 
   const updateEntries = () => {
     entries = extractedFiles.data.map((e, i) => {
-      const position = calcEntryPos(i, entrySize, region, entriesInRow);
+      const position = calcEntryPos(i, entrySize, entriesBounds, entriesInRow);
       const entry = getEntryObject(e, position, gap, entrySize);
       entry.textPosition = calculateTextPosition(entry, textConfig);
 
@@ -76,7 +81,7 @@ const createEntries = ({ width, height }, font) => {
   };
 
   return {
-    getRegionSize: () => ({ ...region.position, ...region.size }),
+    getRegionSize: () => ({ ...entriesBounds.position, ...entriesBounds.size }),
     update: (searchBox) => {
       const path = searchBox.getPath();
       extractedFiles = extractFiles(path);
