@@ -3,30 +3,14 @@ const { extractFiles } = require("./extract_files");
 
 const initData = ({ width, height }, font) => {
   const area = {
-    position: {
-      x: width * 0.05,
-      y: height * 0.2,
-    },
-    size: {
-      width: width * 0.8,
-      height: height * 0.7,
-    },
+    position: { x: width * 0.05, y: height * 0.2 },
+    size: { width: width * 0.8, height: height * 0.7 },
   };
 
   const sizeOfEachEntry = { width: width * 0.2, height: height * 0.1 };
-  const text = {
-    size: 15,
-    color: r.WHITE,
-    font,
-  };
-  return {
-    area,
-    sizeOfEachEntry,
-    data: {},
-    entries: {},
-    gap: 10,
-    text,
-  };
+  const text = { size: 15, color: r.WHITE, font };
+
+  return { area, sizeOfEachEntry, data: {}, entries: {}, gap: 10, text };
 };
 
 const drawOutline = (size, color) => {
