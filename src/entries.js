@@ -23,6 +23,11 @@ const calcEntryPos = (index, entrySize, entriesRegion, entriesInRow) => {
   return r.Vector2Add(positionInRegion, entriesRegion.position);
 };
 
+const trucName = (name) => {
+  const ext = name.split(".").at(-1);
+  return name.slice(0, 15 - ext.length - 2) + ".." + ext;
+};
+
 const getEntryObject = (entry, position, gap, entrySize) => {
   return {
     size: {
@@ -31,9 +36,11 @@ const getEntryObject = (entry, position, gap, entrySize) => {
       width: entrySize.width - gap,
       height: entrySize.height - gap,
     },
+    hidden: entry.name.startsWith(".") ? true : false,
     roundness: 0.2,
     segments: 3,
     name: entry.name,
+    nameToDisplay: entry.name.length < 15 ? entry.name : trucName(entry.name),
     path: entry.path,
     color: { r: 46, g: 55, b: 68, a: 255 },
   };
@@ -44,11 +51,16 @@ const drawOutline = (size, color, roundness, segments) => {
 };
 
 const drawText = (entry, textConfig) => {
-  const text = entry.name;
+  const text = entry.nameToDisplay;
   const { textPosition } = entry;
   const { size, color, style } = textConfig;
 
   r.DrawTextEx(style, text, textPosition, size, 1, color);
+};
+
+const markHidden = (entry) => {
+  const hidden = entry.name.startsWith(".") ? true : false;
+  return { ...entry, hidden };
 };
 
 const createEntries = (region, font) => {
@@ -59,8 +71,8 @@ const createEntries = (region, font) => {
 
   const entriesBounds = calculateShape(region, margin);
   const entrySize = {
-    width: entriesBounds.size.width * 0.1,
-    height: entriesBounds.size.height * 0.2,
+    width: entriesBounds.size.width * 0.2,
+    height: entriesBounds.size.height * 0.1,
   };
   const entriesInRow = Math.floor(entriesBounds.size.width / entrySize.width);
   const gap = 10;
@@ -69,15 +81,25 @@ const createEntries = (region, font) => {
 
   let extractedFiles = [];
   let entries = [];
+  let entriesToShow = [];
 
   const updateEntries = () => {
-    entries = extractedFiles.data.map((e, i) => {
-      const position = calcEntryPos(i, entrySize, entriesBounds, entriesInRow);
-      const entry = getEntryObject(e, position, gap, entrySize);
-      entry.textPosition = calculateTextPosition(entry, textConfig);
+    entries = extractedFiles.data.map(markHidden);
 
-      return entry;
-    });
+    entriesToShow = entries
+      .filter((e) => !e.hidden)
+      .map((e, i) => {
+        const position = calcEntryPos(
+          i,
+          entrySize,
+          entriesBounds,
+          entriesInRow,
+        );
+        const entry = getEntryObject(e, position, gap, entrySize);
+        entry.textPosition = calculateTextPosition(entry, textConfig);
+
+        return entry;
+      });
   };
 
   return {
@@ -88,7 +110,7 @@ const createEntries = (region, font) => {
       if (extractedFiles.valid) updateEntries();
     },
     draw: () => {
-      entries.forEach((entry) => {
+      entriesToShow.forEach((entry) => {
         drawOutline(entry.size, entry.color, entry.roundness, entry.segments);
         drawText(entry, textConfig);
       });
