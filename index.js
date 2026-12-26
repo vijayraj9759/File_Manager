@@ -10,13 +10,14 @@ const createStack = () => {
   const arr = [];
 
   return {
+    isEmpty: () => arr.length <= 1,
     push: (path) => {
       if (arr.at(-1) !== path) arr.push(path);
     },
     pop: () => {
       if (arr.length > 0) return arr.pop();
     },
-    top: () => (arr.length > 0 ? arr.at(-1) : null),
+    top: () => (arr.length > 0 ? arr.at(-1) : ""),
   };
 };
 
@@ -60,6 +61,7 @@ const handleMouseEvents = (
   }
 
   organizer.handleClick(mousePos);
+  backButton.handleClick(mousePos, pathStack, searchBox, entries);
 };
 
 const update = ({ searchBox, entries, organizer, pathStack, backButton }) => {
@@ -71,7 +73,7 @@ const update = ({ searchBox, entries, organizer, pathStack, backButton }) => {
     organizer.organizeEntries(searchBox, entries);
 
   if (r.IsMouseButtonPressed(r.MOUSE_BUTTON_LEFT))
-    handleMouseEvents(searchBox, entries, organizer, pathStack);
+    handleMouseEvents(searchBox, entries, organizer, pathStack, backButton);
 };
 
 const draw = ({ searchBox, entries, dividers, organizer, backButton }) => {

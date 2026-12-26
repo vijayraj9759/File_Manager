@@ -44,7 +44,11 @@ const initAssests = () => {
     organizer: r.LoadTexture("./assets/pngs/organizer.png"),
   };
 
-  return { font, entries, utilities };
+  const navigation = {
+    back: r.LoadTexture("./assets/pngs/back.png"),
+  };
+
+  return { font, entries, utilities, navigation };
 };
 
 module.exports = { initRegions, initAssests };
