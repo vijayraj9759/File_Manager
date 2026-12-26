@@ -1,5 +1,5 @@
 const r = require("raylib");
-const { initRegions } = require("./src/config");
+const { initRegions, initAssests } = require("./src/config");
 const { createEntries } = require("./src/entries");
 const { createSearchBox } = require("./src/search_box");
 const { createDividers, drawDividers } = require("./src/dividers");
@@ -14,16 +14,15 @@ const setup = () => {
   r.InitWindow(WIDTH, HEIGHT, "File Manager");
   r.SetTargetFPS(FPS);
 
-  const font = r.LoadFont("./assets/fonts/Roboto-Bold.ttf");
-  const pngs = r.LoadTexture("./assets/pngs/file_organizer.png");
+  const assests = initAssests();
 
   const screen = { width: WIDTH, height: HEIGHT };
   const regions = initRegions(screen);
   const dividers = createDividers(regions);
 
-  const searchBox = createSearchBox(regions.search, font);
-  const entries = createEntries(regions.entries, font);
-  const organizer = createOrganizer(regions.utilities, pngs);
+  const searchBox = createSearchBox(regions.search, assests);
+  const entries = createEntries(regions.entries, assests);
+  const organizer = createOrganizer(regions.utilities, assests);
 
   return { searchBox, entries, dividers, organizer };
 };

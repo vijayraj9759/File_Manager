@@ -1,3 +1,5 @@
+const r = require("raylib");
+
 const initRegions = (screen) => {
   const search = {
     start: { x: 0, y: 0 },
@@ -29,4 +31,20 @@ const initRegions = (screen) => {
   return { search, entries, utilities };
 };
 
-module.exports = { initRegions };
+const initAssests = () => {
+  const font = r.LoadFont("./assets/fonts/Roboto-Bold.ttf");
+
+  const entries = {
+    folder: r.LoadTexture("./assets/pngs/folder.png"),
+    file: r.LoadTexture("./assets/pngs/file.png"),
+    default: "",
+  };
+
+  const utilities = {
+    organizer: r.LoadTexture("./assets/pngs/organizer.png"),
+  };
+
+  return { font, entries, utilities };
+};
+
+module.exports = { initRegions, initAssests };

@@ -1,7 +1,7 @@
 const r = require("raylib");
 const { organizeFiles } = require("../utilities/organize_files");
 
-const createOrganizer = (region, pngs) => {
+const createOrganizer = (region, { utilities }) => {
   const size = {
     width: region.size.width * 0.9,
     height: region.size.height * 0.12,
@@ -13,7 +13,7 @@ const createOrganizer = (region, pngs) => {
   };
 
   const color = r.WHITE;
-  const png = pngs;
+  const png = utilities.organizer;
 
   let isUserClicked = false;
 

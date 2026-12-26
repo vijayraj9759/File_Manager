@@ -7,7 +7,7 @@ const calculateTextPosition = (entry, text) => {
 
   return {
     x: entry.size.x + (entry.size.width - widthOfText) / 2,
-    y: entry.size.y + (entry.size.height - text.size) / 2,
+    y: entry.size.y + entry.size.height * 0.85,
   };
 };
 
@@ -28,7 +28,19 @@ const trucName = (name, totalLen) => {
   return name.slice(0, totalLen - ext.length - 3) + "..." + ext;
 };
 
-const getEntryObject = (entry, position, gap, entrySize) => {
+const assignPng = (entry, assets) => {
+  if (entry.type === "directory") return assets.folder;
+  if (entry.type === "file") return assets.file;
+
+  return assets.default;
+};
+
+const getEntryObject = (entry, position, gap, entrySize, assets) => {
+  const nameLen = 15;
+
+  const displayName =
+    entry.name.length < nameLen ? entry.name : trucName(entry.name, nameLen);
+
   return {
     size: {
       x: position.x + gap / 2,
@@ -40,14 +52,25 @@ const getEntryObject = (entry, position, gap, entrySize) => {
     roundness: 0.2,
     segments: 3,
     name: entry.name,
-    displayName: entry.name.length < 15 ? entry.name : trucName(entry.name, 15),
+    displayName,
     path: entry.path,
     color: { r: 46, g: 55, b: 68, a: 255 },
+    png: assignPng(entry, assets),
   };
 };
 
-const drawOutline = (size, color, roundness, segments) => {
-  r.DrawRectangleRounded(size, roundness, segments, color);
+const drawPng = (entry) => {
+  const dest = {
+    x: entry.size.x,
+    y: entry.size.y,
+    width: entry.size.width,
+    height: entry.size.height * 0.85,
+  };
+  const texture = entry.png;
+  const origin = { x: 0, y: 0 };
+  const src = { x: 0, y: 0, width: texture.width, height: texture.height };
+
+  r.DrawTexturePro(texture, src, dest, origin, 0, r.WHITE);
 };
 
 const drawText = (entry, textConfig) => {
@@ -63,7 +86,7 @@ const markHidden = (entry) => {
   return { ...entry, hidden };
 };
 
-const createEntries = (region, font) => {
+const createEntries = (region, { font, entries: assets }) => {
   const margin = {
     leftRight: region.size.width * 0.05,
     topDown: region.size.height * 0.02,
@@ -71,8 +94,8 @@ const createEntries = (region, font) => {
 
   const entriesBounds = calculateShape(region, margin);
   const entrySize = {
-    width: entriesBounds.size.width * 0.2,
-    height: entriesBounds.size.height * 0.1,
+    width: entriesBounds.size.width * 0.1,
+    height: entriesBounds.size.height * 0.2,
   };
   const entriesInRow = Math.floor(entriesBounds.size.width / entrySize.width);
   const gap = 10;
@@ -85,21 +108,15 @@ const createEntries = (region, font) => {
 
   const updateEntries = () => {
     entries = extractedFiles.data.map(markHidden);
+    const visibleEntries = entries.filter((e) => !e.hidden);
 
-    entriesToShow = entries
-      .filter((e) => !e.hidden)
-      .map((e, i) => {
-        const position = calcEntryPos(
-          i,
-          entrySize,
-          entriesBounds,
-          entriesInRow,
-        );
-        const entry = getEntryObject(e, position, gap, entrySize);
-        entry.textPosition = calculateTextPosition(entry, textConfig);
+    entriesToShow = visibleEntries.map((e, i) => {
+      const position = calcEntryPos(i, entrySize, entriesBounds, entriesInRow);
+      const entry = getEntryObject(e, position, gap, entrySize, assets);
+      entry.textPosition = calculateTextPosition(entry, textConfig);
 
-        return entry;
-      });
+      return entry;
+    });
   };
 
   return {
@@ -111,8 +128,8 @@ const createEntries = (region, font) => {
     },
     draw: () => {
       entriesToShow.forEach((entry) => {
-        drawOutline(entry.size, entry.color, entry.roundness, entry.segments);
         drawText(entry, textConfig);
+        drawPng(entry);
       });
     },
   };

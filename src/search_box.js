@@ -73,7 +73,7 @@ const createTextField = (inputFieldPos, padding, font) => {
   };
 };
 
-const createSearchBox = (region, font) => {
+const createSearchBox = (region, { font }) => {
   const margin = {
     leftRight: region.size.width * 0.04,
     topDown: region.size.height * 0.18,
