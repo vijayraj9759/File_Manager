@@ -5,16 +5,36 @@ const createBlinker = (textField) => {
   const position = textField.getPos();
   const size = { width: 2, height: textField.getSize() };
   const color = r.WHITE;
+  const blinkingDuration = 0.4;
+
   let visibility = true;
-  let shouldBlink = false;
+  let constant = false;
+  let blinkingTimer = 0;
 
   return {
     draw: () => {
-      if (visibility) r.DrawRectangleRec({ ...position, ...size }, color);
+      if (constant || visibility)
+        r.DrawRectangleRec({ ...position, ...size }, color);
     },
     updatePosition: (textField) => {
       const textSize = textField.getTextWidth();
       position.x = textField.getPos().x + textSize.x;
+    },
+    update: () => {
+      blinkingTimer += r.GetFrameTime();
+
+      if (blinkingTimer > blinkingDuration) {
+        blinkingTimer = 0;
+        visibility = !visibility;
+      }
+    },
+    makeConstant: () => {
+      constant = true;
+      visibility = false;
+    },
+    makeBlinking: () => {
+      constant = false;
+      visibility = true;
     },
   };
 };
@@ -57,17 +77,23 @@ const createTextField = (inputFieldPos, padding, font) => {
       message = newMessage;
     },
 
-    add: () => {
+    add: (blinker) => {
       let character = r.GetCharPressed();
 
       while (character > 0) {
+        blinker.makeConstant();
+
         message += String.fromCodePoint(character);
         character = r.GetCharPressed();
+
+        blinker.makeBlinking();
       }
     },
 
-    delete: () => {
+    delete: (blinker) => {
+      blinker.makeConstant();
       message = message.slice(0, -1);
+      blinker.makeBlinking();
     },
 
     draw: () => {
@@ -97,10 +123,12 @@ const createSearchBox = (region, { font }) => {
 
   return {
     update: () => {
+      blinker.update();
+
       if (!isSearchBoxFocused) return;
 
-      textField.add();
-      if (r.IsKeyPressed(r.KEY_BACKSPACE)) textField.delete();
+      textField.add(blinker);
+      if (r.IsKeyPressed(r.KEY_BACKSPACE)) textField.delete(blinker);
 
       blinker.updatePosition(textField);
     },
