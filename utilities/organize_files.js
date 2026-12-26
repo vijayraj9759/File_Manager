@@ -1,10 +1,14 @@
 const fs = require("fs");
 const path = require("path");
 
+const isVisible = (entry) => {
+  return !entry.name.startsWith(".");
+};
+
 const createExtensionSet = (entries) => {
   const extensions = new Set();
 
-  entries.forEach((entry) => {
+  entries.filter(isVisible).forEach((entry) => {
     const entryPath = path.join(entry.parentPath, entry.name);
 
     const status = fs.statSync(entryPath);
@@ -25,7 +29,7 @@ const createDirectories = (extensions, p) => {
 };
 
 const updatePath = (entries) => {
-  entries.forEach((entry) => {
+  entries.filter(isVisible).forEach((entry) => {
     const entryPath = path.join(entry.parentPath, entry.name);
     const status = fs.statSync(entryPath);
 

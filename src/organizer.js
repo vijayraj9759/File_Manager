@@ -31,8 +31,8 @@ const createOrganizer = (region, pngs) => {
 
     organizeEntries: (searchBox, entries) => {
       organizeFiles(searchBox.getPath());
-      entries.update(searchBox);
 
+      entries.update(searchBox);
       isUserClicked = false;
     },
 
