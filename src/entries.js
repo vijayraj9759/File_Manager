@@ -132,11 +132,14 @@ const createEntries = (region, { font, entries: assets }) => {
 
       return null;
     },
-    update: (searchBox) => {
+    update: (searchBox, pathStack) => {
       const path = searchBox.getPath();
       extractedFiles = extractFiles(path);
 
-      if (extractedFiles.valid) updateEntries();
+      if (extractedFiles.valid) {
+        pathStack.push(path);
+        updateEntries();
+      }
     },
     draw: () => {
       entriesToShow.forEach((entry) => {

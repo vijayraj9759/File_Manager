@@ -106,13 +106,16 @@ const createTextField = (inputFieldPos, padding, font) => {
 const createSearchBox = (region, { font }) => {
   const margin = {
     leftRight: region.size.width * 0.04,
-    topDown: region.size.height * 0.18,
+    top: region.size.height * 0.15,
+    down: region.size.height * 0.4,
   };
 
   const { position, size } = calculateShape(region, margin);
   const color = { r: 51, g: 59, b: 72, a: 255 };
   const roundness = 10;
   const segments = 10;
+
+  const pathStack = [];
 
   const textPadding = { left: size.width * 0.04, up: size.height * 0.3 };
   const textField = createTextField(position, textPadding, font);
