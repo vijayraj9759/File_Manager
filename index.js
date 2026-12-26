@@ -3,6 +3,7 @@ const { initRegions } = require("./src/config");
 const { createEntries } = require("./src/entries");
 const { createSearchBox } = require("./src/search_box");
 const { createDividers, drawDividers } = require("./src/dividers");
+const { createOrganizer } = require("./src/organizer");
 
 const setup = () => {
   const WIDTH = 1500;
@@ -21,23 +22,26 @@ const setup = () => {
 
   const searchBox = createSearchBox(regions.search, font);
   const entries = createEntries(regions.entries, font);
-  // const organizer = createOrganizer(screen);
+  const organizer = createOrganizer(regions.utilities);
 
-  return { searchBox, entries, dividers };
+  return { searchBox, entries, dividers, organizer };
 };
 
-const update = ({ searchBox, entries }) => {
+const update = ({ searchBox, entries, organizer }) => {
   searchBox.update();
+  organizer.detectsClick();
 
   if (r.IsKeyPressed(r.KEY_ENTER)) entries.update(searchBox);
+  if (organizer.getIsUserClicked()) organizer.organizeEntries(searchBox);
 };
 
-const draw = ({ searchBox, entries, dividers }) => {
+const draw = ({ searchBox, entries, dividers, organizer }) => {
   r.BeginDrawing();
   r.ClearBackground({ r: 33, g: 38, b: 48, a: 255 });
 
   searchBox.draw();
   entries.draw();
+  organizer.draw();
   drawDividers(dividers);
 
   r.EndDrawing();

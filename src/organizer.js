@@ -1,20 +1,35 @@
 const r = require("raylib");
 
-const createOrganizer = (screen, utilitiesRegion) => {
-  const size = { width: 100, height: 100 };
-  const position = {
-    x: screen.width - size.width - 10,
-    y: "",
+const createOrganizer = (region) => {
+  const size = {
+    width: region.size.width * 0.6,
+    height: region.size.height * 0.1,
   };
-  const color = {};
+
+  const position = {
+    x: region.start.x + (region.size.width - size.width) / 2,
+    y: region.start.y + region.size.height * 0.03,
+  };
+
+  const color = r.WHITE;
   const png = "";
 
   let isUserClicked = false;
 
   return {
-    detectClick: () => {},
-    organizerEntries: () => {},
-    draw: () => {},
+    getIsUserClicked: () => isUserClicked,
+    detectsClick: () => {
+      if (r.IsMouseButtonPressed(r.MOUSE_BUTTON_LEFT)) {
+        isUserClicked = r.CheckCollisionPointRec(r.GetMousePosition(), {
+          ...size,
+          ...position,
+        });
+      }
+    },
+    organizeEntries: (searchBox) => {},
+    draw: () => {
+      r.DrawRectangleRec({ ...position, ...size }, color);
+    },
   };
 };
 

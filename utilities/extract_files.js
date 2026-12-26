@@ -1,15 +1,6 @@
 const fs = require("fs");
 const pt = require("path");
 
-const DEBUG = true;
-const prevLog = console.log;
-
-const newLog = (...x) => {
-  DEBUG && prevLog(...x);
-};
-
-console.log = newLog;
-
 const extractFiles = (path) => {
   if (!fs.existsSync(path)) return { data: null, valid: false };
 
@@ -27,8 +18,6 @@ const extractFiles = (path) => {
 
   return { data, valid: true };
 };
-
-// console.log(extractFiles("/users/vijayyadav"));
 
 module.exports = {
   extractFiles,

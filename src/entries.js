@@ -1,6 +1,6 @@
 const r = require("raylib");
-const { extractFiles } = require("./extract_files");
 const { calculateShape } = require("../geometry");
+const { extractFiles } = require("../utilities/extract_files");
 
 const calculateTextPosition = (entry, text) => {
   const widthOfText = r.MeasureText(entry.name, text.size);
@@ -81,7 +81,6 @@ const createEntries = (region, font) => {
   };
 
   return {
-    getRegionSize: () => ({ ...entriesBounds.position, ...entriesBounds.size }),
     update: (searchBox) => {
       const path = searchBox.getPath();
       extractedFiles = extractFiles(path);
