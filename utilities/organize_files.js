@@ -1,9 +1,7 @@
 const fs = require("fs");
 const path = require("path");
 
-const isVisible = (entry) => {
-  return !entry.name.startsWith(".");
-};
+const isVisible = (entry) => !entry.name.startsWith(".");
 
 const createExtensionSet = (entries) => {
   const extensions = new Set();

@@ -3,7 +3,7 @@ const { calculateShape } = require("../geometry");
 const { extractFiles } = require("../utilities/extract_files");
 
 const calculateTextPosition = (entry, text) => {
-  const widthOfText = r.MeasureText(entry.name, text.size);
+  const widthOfText = r.MeasureText(entry.displayName, text.size);
 
   return {
     x: entry.size.x + (entry.size.width - widthOfText) / 2,
@@ -23,9 +23,9 @@ const calcEntryPos = (index, entrySize, entriesRegion, entriesInRow) => {
   return r.Vector2Add(positionInRegion, entriesRegion.position);
 };
 
-const trucName = (name) => {
+const trucName = (name, totalLen) => {
   const ext = name.split(".").at(-1);
-  return name.slice(0, 15 - ext.length - 2) + ".." + ext;
+  return name.slice(0, totalLen - ext.length - 3) + "..." + ext;
 };
 
 const getEntryObject = (entry, position, gap, entrySize) => {
@@ -40,7 +40,7 @@ const getEntryObject = (entry, position, gap, entrySize) => {
     roundness: 0.2,
     segments: 3,
     name: entry.name,
-    nameToDisplay: entry.name.length < 15 ? entry.name : trucName(entry.name),
+    displayName: entry.name.length < 15 ? entry.name : trucName(entry.name, 15),
     path: entry.path,
     color: { r: 46, g: 55, b: 68, a: 255 },
   };
@@ -51,7 +51,7 @@ const drawOutline = (size, color, roundness, segments) => {
 };
 
 const drawText = (entry, textConfig) => {
-  const text = entry.nameToDisplay;
+  const text = entry.displayName;
   const { textPosition } = entry;
   const { size, color, style } = textConfig;
 
