@@ -92,7 +92,6 @@ const createSearchBox = (region, font) => {
   let isSearchBoxFocused = true;
 
   return {
-    getShape: () => ({ ...position, ...size }),
     update: () => {
       if (!isSearchBoxFocused) return;
 

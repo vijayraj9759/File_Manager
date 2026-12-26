@@ -15,6 +15,7 @@ const setup = () => {
   r.SetTargetFPS(FPS);
 
   const font = r.LoadFont("./assets/fonts/Roboto-Bold.ttf");
+  const pngs = r.LoadTexture("./assets/pngs/file_organizer.png");
 
   const screen = { width: WIDTH, height: HEIGHT };
   const regions = initRegions(screen);
@@ -22,7 +23,7 @@ const setup = () => {
 
   const searchBox = createSearchBox(regions.search, font);
   const entries = createEntries(regions.entries, font);
-  const organizer = createOrganizer(regions.utilities);
+  const organizer = createOrganizer(regions.utilities, pngs);
 
   return { searchBox, entries, dividers, organizer };
 };
@@ -32,7 +33,9 @@ const update = ({ searchBox, entries, organizer }) => {
   organizer.detectsClick();
 
   if (r.IsKeyPressed(r.KEY_ENTER)) entries.update(searchBox);
-  if (organizer.getIsUserClicked()) organizer.organizeEntries(searchBox);
+
+  if (organizer.getIsUserClicked())
+    organizer.organizeEntries(searchBox, entries);
 };
 
 const draw = ({ searchBox, entries, dividers, organizer }) => {

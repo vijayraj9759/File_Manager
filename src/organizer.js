@@ -1,9 +1,10 @@
 const r = require("raylib");
+const { organizeFiles } = require("../utilities/organize_files");
 
-const createOrganizer = (region) => {
+const createOrganizer = (region, pngs) => {
   const size = {
-    width: region.size.width * 0.6,
-    height: region.size.height * 0.1,
+    width: region.size.width * 0.9,
+    height: region.size.height * 0.12,
   };
 
   const position = {
@@ -12,12 +13,13 @@ const createOrganizer = (region) => {
   };
 
   const color = r.WHITE;
-  const png = "";
+  const png = pngs;
 
   let isUserClicked = false;
 
   return {
     getIsUserClicked: () => isUserClicked,
+
     detectsClick: () => {
       if (r.IsMouseButtonPressed(r.MOUSE_BUTTON_LEFT)) {
         isUserClicked = r.CheckCollisionPointRec(r.GetMousePosition(), {
@@ -26,9 +28,19 @@ const createOrganizer = (region) => {
         });
       }
     },
-    organizeEntries: (searchBox) => {},
+
+    organizeEntries: (searchBox, entries) => {
+      organizeFiles(searchBox.getPath());
+      entries.update(searchBox);
+
+      isUserClicked = false;
+    },
+
     draw: () => {
-      r.DrawRectangleRec({ ...position, ...size }, color);
+      const src = { x: 0, y: 0, width: png.width, height: png.height };
+      const dest = { ...position, ...size };
+
+      r.DrawTexturePro(png, src, dest, { x: 0, y: 0 }, 0, color);
     },
   };
 };
