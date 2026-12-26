@@ -20,13 +20,11 @@ const createOrganizer = (region, { utilities }) => {
   return {
     getIsUserClicked: () => isUserClicked,
 
-    detectsClick: () => {
-      if (r.IsMouseButtonPressed(r.MOUSE_BUTTON_LEFT)) {
-        isUserClicked = r.CheckCollisionPointRec(r.GetMousePosition(), {
-          ...size,
-          ...position,
-        });
-      }
+    handleClick: (mousePos) => {
+      isUserClicked = r.CheckCollisionPointRec(mousePos, {
+        ...size,
+        ...position,
+      });
     },
 
     organizeEntries: (searchBox, entries) => {

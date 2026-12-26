@@ -53,6 +53,10 @@ const createTextField = (inputFieldPos, padding, font) => {
     getPos: () => ({ ...position }),
     getTextWidth: () => r.MeasureTextEx(style, message, size, 1),
 
+    updateMessage: (newMessage) => {
+      message = newMessage;
+    },
+
     add: () => {
       let character = r.GetCharPressed();
 
@@ -112,6 +116,9 @@ const createSearchBox = (region, { font }) => {
       blinker.draw();
     },
     getPath: () => textField.getMessage(),
+    updatePath: (path) => {
+      textField.updateMessage(path);
+    },
   };
 };
 

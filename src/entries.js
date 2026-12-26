@@ -2,6 +2,10 @@ const r = require("raylib");
 const { calculateShape } = require("../geometry");
 const { extractFiles } = require("../utilities/extract_files");
 
+const isDir = (entry) => entry.type === "directory";
+
+const isFile = (entry) => entry.type === "file";
+
 const calculateTextPosition = (entry, text) => {
   const widthOfText = r.MeasureText(entry.displayName, text.size);
 
@@ -24,13 +28,12 @@ const calcEntryPos = (index, entrySize, entriesRegion, entriesInRow) => {
 };
 
 const trucName = (name, totalLen) => {
-  const ext = name.split(".").at(-1);
-  return name.slice(0, totalLen - ext.length - 3) + "..." + ext;
+  return name.slice(0, totalLen - 9) + "..." + name.slice(-4);
 };
 
 const assignPng = (entry, assets) => {
-  if (entry.type === "directory") return assets.folder;
-  if (entry.type === "file") return assets.file;
+  if (isDir(entry)) return assets.folder;
+  if (isFile(entry)) return assets.file;
 
   return assets.default;
 };
@@ -48,14 +51,15 @@ const getEntryObject = (entry, position, gap, entrySize, assets) => {
       width: entrySize.width - gap,
       height: entrySize.height - gap,
     },
-    hidden: entry.name.startsWith(".") ? true : false,
-    roundness: 0.2,
-    segments: 3,
     name: entry.name,
     displayName,
+    type: entry.type,
     path: entry.path,
-    color: { r: 46, g: 55, b: 68, a: 255 },
+    hidden: entry.name.startsWith(".") ? true : false,
     png: assignPng(entry, assets),
+    color: { r: 46, g: 55, b: 68, a: 255 },
+    roundness: 0.2,
+    segments: 3,
   };
 };
 
@@ -120,6 +124,14 @@ const createEntries = (region, { font, entries: assets }) => {
   };
 
   return {
+    findCollidingEntry: (mousePos) => {
+      for (const entry of entriesToShow) {
+        if (r.CheckCollisionPointRec(mousePos, entry.size) && isDir(entry))
+          return entry;
+      }
+
+      return null;
+    },
     update: (searchBox) => {
       const path = searchBox.getPath();
       extractedFiles = extractFiles(path);
