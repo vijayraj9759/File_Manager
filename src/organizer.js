@@ -27,10 +27,10 @@ const createOrganizer = (region, { utilities }) => {
       });
     },
 
-    organizeEntries: (searchBox, entries, pathStack) => {
+    organizeEntries: (searchBox, entries, pathNavigation) => {
       organizeFiles(searchBox.getPath());
 
-      entries.update(searchBox, pathStack);
+      entries.update(searchBox, pathNavigation);
       isUserClicked = false;
     },
 

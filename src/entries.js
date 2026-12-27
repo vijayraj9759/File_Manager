@@ -3,7 +3,6 @@ const { calculateShape } = require("../geometry");
 const { extractFiles } = require("../utilities/extract_files");
 
 const isDir = (entry) => entry.type === "directory";
-
 const isFile = (entry) => entry.type === "file";
 
 const calculateTextPosition = (entry, text) => {
@@ -132,12 +131,12 @@ const createEntries = (region, { font, entries: assets }) => {
 
       return null;
     },
-    update: (searchBox, pathStack) => {
+    update: (searchBox, pathNavigation) => {
       const path = searchBox.getPath();
       extractedFiles = extractFiles(path);
 
       if (extractedFiles.valid) {
-        pathStack.push(path);
+        pathNavigation.add(path);
         updateEntries();
       }
     },

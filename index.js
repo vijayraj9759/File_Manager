@@ -4,22 +4,7 @@ const { createOrganizer } = require("./src/organizer");
 const { createSearchBox } = require("./src/search_box");
 const { initRegions, initAssests } = require("./src/config");
 const { createDividers, drawDividers } = require("./src/dividers");
-const { createBackButton } = require("./src/navigation");
-
-const createStack = () => {
-  const arr = [];
-
-  return {
-    isEmpty: () => arr.length <= 1,
-    push: (path) => {
-      if (arr.at(-1) !== path) arr.push(path);
-    },
-    pop: () => {
-      if (arr.length > 0) return arr.pop();
-    },
-    top: () => (arr.length > 0 ? arr.at(-1) : ""),
-  };
-};
+const { createPreviousButton, createNavigation, createNextButton } = require("./src/navigation");
 
 const setup = () => {
   const WIDTH = 1500;
@@ -39,51 +24,60 @@ const setup = () => {
   const searchBox = createSearchBox(regions.search, assets);
   const entries = createEntries(regions.entries, assets);
   const organizer = createOrganizer(regions.utilities, assets);
-  const backButton = createBackButton(regions.search, assets);
-  const pathStack = createStack();
+  const previousButton = createPreviousButton(regions.search, assets);
+  const nextButton = createNextButton(regions.search, assets);
+  const pathNavigation = createNavigation();
 
-  return { searchBox, entries, dividers, organizer, pathStack, backButton };
+  return {
+    searchBox,
+    entries,
+    dividers,
+    organizer,
+    pathNavigation,
+    previousButton,
+    nextButton,
+  };
 };
 
-const handleMouseEvents = (
-  searchBox,
-  entries,
-  organizer,
-  pathStack,
-  backButton,
-) => {
+const handleMouseEvents = (world) => {
+  const { searchBox, entries, organizer, pathNavigation, previousButton, nextButton } = world;
   const mousePos = r.GetMousePosition();
-  const clickedEntry = entries.findCollidingEntry(mousePos);
 
+  const clickedEntry = entries.findCollidingEntry(mousePos);
   if (clickedEntry !== null) {
     searchBox.updatePath(clickedEntry.path);
-    entries.update(searchBox, pathStack);
+    entries.update(searchBox, pathNavigation);
   }
 
   organizer.handleClick(mousePos);
-  backButton.handleClick(mousePos, pathStack, searchBox, entries);
+  nextButton.handleClick(mousePos, pathNavigation, searchBox, entries);
+  previousButton.handleClick(mousePos, pathNavigation, searchBox, entries);
 };
 
-const update = ({ searchBox, entries, organizer, pathStack, backButton }) => {
+const update = (world) => {
+  const { searchBox, entries, organizer, pathNavigation } = world;
+
   searchBox.update();
 
-  if (r.IsKeyPressed(r.KEY_ENTER)) entries.update(searchBox, pathStack);
+  if (r.IsKeyPressed(r.KEY_ENTER)) entries.update(searchBox, pathNavigation);
 
   if (organizer.getIsUserClicked())
-    organizer.organizeEntries(searchBox, entries, pathStack);
+    organizer.organizeEntries(searchBox, entries, pathNavigation);
 
-  if (r.IsMouseButtonPressed(r.MOUSE_BUTTON_LEFT))
-    handleMouseEvents(searchBox, entries, organizer, pathStack, backButton);
+  if (r.IsMouseButtonPressed(r.MOUSE_BUTTON_LEFT)) handleMouseEvents(world);
 };
 
-const draw = ({ searchBox, entries, dividers, organizer, backButton }) => {
+const draw = (world) => {
   r.BeginDrawing();
   r.ClearBackground({ r: 33, g: 38, b: 48, a: 255 });
+
+  const { searchBox, entries, dividers, organizer, previousButton, nextButton } = world;
 
   searchBox.draw();
   entries.draw();
   organizer.draw();
-  backButton.draw();
+  previousButton.draw();
+  nextButton.draw();
   drawDividers(dividers);
 
   r.EndDrawing();

@@ -45,7 +45,8 @@ const initAssests = () => {
   };
 
   const navigation = {
-    back: r.LoadTexture("./assets/pngs/back.png"),
+    back: r.LoadTexture("./assets/pngs/back_button.png"),
+    next: r.LoadTexture("./assets/pngs/next_button.png"),
   };
 
   return { font, entries, utilities, navigation };
