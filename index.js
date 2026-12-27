@@ -70,7 +70,7 @@ const update = ({ searchBox, entries, organizer, pathStack, backButton }) => {
   if (r.IsKeyPressed(r.KEY_ENTER)) entries.update(searchBox, pathStack);
 
   if (organizer.getIsUserClicked())
-    organizer.organizeEntries(searchBox, entries);
+    organizer.organizeEntries(searchBox, entries, pathStack);
 
   if (r.IsMouseButtonPressed(r.MOUSE_BUTTON_LEFT))
     handleMouseEvents(searchBox, entries, organizer, pathStack, backButton);
